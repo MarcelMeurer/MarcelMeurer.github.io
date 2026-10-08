@@ -5,9 +5,67 @@
     <description>Welcome to my blog. I&apos;m writing this blog to share my experiences mainly in IT focused on Microsoft Azure. The blog is part of the ITProCloud GmbH.</description>
     <link>https://blog.itprocloud.de/</link>
     <atom:link href="https://blog.itprocloud.de/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Thu, 24 Sep 2026 14:23:03 +0200</pubDate>
-    <lastBuildDate>Thu, 24 Sep 2026 14:23:03 +0200</lastBuildDate>
+    <pubDate>Thu, 08 Oct 2026 10:32:08 +0200</pubDate>
+    <lastBuildDate>Thu, 08 Oct 2026 10:32:08 +0200</lastBuildDate>
     <generator>Jekyll v3.10.0</generator>
+    
+      <item>
+        <title>I&apos;m Planning to Speak at M365 Con 27, and You Should Join Me</title>
+        <description>&lt;h1 id=&quot;im-planning-to-speak-at-m365-con-27-and-you-should-join-me-for-free&quot;&gt;I&amp;#39;m Planning to Speak at M365 Con 27, and You Should Join Me (for Free)&lt;/h1&gt;
+
+&lt;p&gt;If you work with Microsoft 365, mark &lt;strong&gt;11-22 January 2027&lt;/strong&gt; in your calendar. That&amp;#39;s when &lt;strong&gt;M365 Con 27&lt;/strong&gt; takes over your screen for two weeks: ten weekdays, ten topics, one day each.&lt;/p&gt;
+
+&lt;h2 id=&quot;what-is-m365-con&quot;&gt;What is M365 Con?&lt;/h2&gt;
+
+&lt;p&gt;M365 Con is a free, community-run, global Microsoft conference. Its tagline sums it up: &lt;em&gt;From the Community. For the Community.&lt;/em&gt; The sessions are about real-world Microsoft 365 knowledge, proven solutions and lessons from the field. More than 50 speakers are already confirmed, with more still to be announced, and many of them are Microsoft MVPs.&lt;/p&gt;
+
+&lt;p&gt;The event is organized by community members - mainly named &lt;a href=&quot;https://www.linkedin.com/in/m365showpodcast/&quot;&gt;Mirko Peters&lt;/a&gt;.&lt;/p&gt;
+
+&lt;h2 id=&quot;ten-days-ten-topics&quot;&gt;Ten days, ten topics&lt;/h2&gt;
+
+&lt;p&gt;Each day has its own theme, so you can pick the days that matter to you or take them all:&lt;/p&gt;
+
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Day 1 (Mon, 11 Jan):&lt;/strong&gt; Power Platform&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 2 (Tue, 12 Jan):&lt;/strong&gt; Business Apps (Dynamics 365 &amp;amp; Business Central)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 3 (Wed, 13 Jan):&lt;/strong&gt; Power BI &amp;amp; Fabric&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 4 (Thu, 14 Jan):&lt;/strong&gt; Copilot Studio&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 5 (Fri, 15 Jan):&lt;/strong&gt; Azure &amp;amp; M365 Architecture, Governance &amp;amp; Compliance&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 6 (Mon, 18 Jan):&lt;/strong&gt; Microsoft Apps and Windows 365&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 7 (Tue, 19 Jan):&lt;/strong&gt; M365 Copilot and Office 365&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 8 (Wed, 20 Jan):&lt;/strong&gt; Cyber Security &amp;amp; Entra&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 9 (Thu, 21 Jan):&lt;/strong&gt; Microsoft DEV&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Day 10 (Fri, 22 Jan):&lt;/strong&gt; Azure AI Foundry &amp;amp; Logic Apps&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2 id=&quot;why-im-speaking&quot;&gt;Why I&amp;#39;m speaking&lt;/h2&gt;
+
+&lt;p&gt;Azure Virtual Desktop / Hybrid / Windows 365 is my favorite topic, and I&amp;#39;m planning to bring it to &lt;strong&gt;Day 6, Monday 18 January: Microsoft Apps and Windows 365&lt;/strong&gt;.&lt;/p&gt;
+
+&lt;p&gt;I&amp;#39;ll share what has worked in real environments, including a few mistakes I&amp;#39;d rather you didn&amp;#39;t repeat. - And what&amp;#39;s new in the tool area 😉&lt;/p&gt;
+
+&lt;h2 id=&quot;what-to-do-now&quot;&gt;What to do now&lt;/h2&gt;
+
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Register for free&lt;/strong&gt; at &lt;a href=&quot;https://m365con.net&quot;&gt;m365con.net&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Add the dates to your calendar:&lt;/strong&gt; 11-22 January 2027.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Pick your days&lt;/strong&gt; and tell a colleague. It&amp;#39;s more fun with company.&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;p&gt;If you&amp;#39;re into virtual desktops, Windows 365 or just want to see what the community has built, I&amp;#39;d love to see you there.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;See you in January&lt;/strong&gt;&lt;/p&gt;
+
+&lt;p&gt;&lt;em&gt;AI Disclosure: This article was drafted with the assistance of Artificial Intelligence tools for linguistic refinement, structure, and text clarity in accordance with EU AI Act disclosure guidelines. All technical concepts, architectural evaluations, factual insights, and core content were independently curated and authored by the human author.&lt;/em&gt;&lt;/p&gt;
+</description>
+        <pubDate>Thu, 08 Oct 2026 00:00:00 +0200</pubDate>
+        <link>https://blog.itprocloud.de/Join-The-M365Conf-2027/</link>
+        <guid isPermaLink="true">https://blog.itprocloud.de/Join-The-M365Conf-2027/</guid>
+        
+        
+        <category>Windows 365</category>
+        
+      </item>
     
       <item>
         <title>The Secret of my Windows 365 Cloud PC Hibernation</title>
@@ -2478,155 +2536,6 @@ OneDrive CleanUp writes a log file to %AppData%\ITProCloud\OneDriveCleanUp.log. 
         <category>Windows Virtual Desktop</category>
         
         <category>Azure Virtual Desktop</category>
-        
-      </item>
-    
-      <item>
-        <title>Why Copy &amp; Paste seems to be broken on new Windows 365 CloudPCs and AVD Deployments (And How to Fix It)</title>
-        <description>&lt;p&gt;If you recently deployed &lt;strong&gt;Windows 365 Cloud PCs&lt;/strong&gt; or &lt;strong&gt;Azure Virtual Desktop (AVD)&lt;/strong&gt; and suddenly noticed that &lt;strong&gt;copy and paste no longer works&lt;/strong&gt;, you are not alone. In many environments, clipboard redirection and other client redirections worked perfectly in the past—but appear to be broken on newer deployments.&lt;/p&gt;
-
-&lt;p&gt;This blog post explains &lt;strong&gt;what is happening&lt;/strong&gt;, &lt;strong&gt;why it changed&lt;/strong&gt;, and &lt;strong&gt;how to fix it&lt;/strong&gt; for both AVD and Windows 365.&lt;/p&gt;
-
-&lt;hr&gt;
-
-&lt;h2 id=&quot;the-issue&quot;&gt;The Issue&lt;/h2&gt;
-
-&lt;p&gt;On newer &lt;strong&gt;Windows 365 Cloud PCs&lt;/strong&gt; and &lt;strong&gt;AVD session hosts&lt;/strong&gt;, the following features may not work:&lt;/p&gt;
-
-&lt;ul&gt;
-&lt;li&gt;Copy &amp;amp; Paste (clipboard redirection)&lt;/li&gt;
-&lt;li&gt;Drive redirection&lt;/li&gt;
-&lt;li&gt;Printer redirection&lt;/li&gt;
-&lt;li&gt;Other RDP client redirections&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;What makes this confusing is that:&lt;/p&gt;
-
-&lt;ul&gt;
-&lt;li&gt;Older host pools and Cloud PCs often work without any changes&lt;/li&gt;
-&lt;li&gt;The issue only affects &lt;strong&gt;newer deployments&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;Nothing appears to be misconfigured at first glance&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;This leads many admins to believe something is broken—when in fact, this behavior is now &lt;strong&gt;by design&lt;/strong&gt;.&lt;/p&gt;
-
-&lt;hr&gt;
-
-&lt;h2 id=&quot;the-root-cause&quot;&gt;The Root Cause&lt;/h2&gt;
-
-&lt;p&gt;Microsoft introduced a &lt;strong&gt;new default configuration&lt;/strong&gt; for &lt;strong&gt;AVD host pools&lt;/strong&gt;.&lt;/p&gt;
-
-&lt;p&gt;Because &lt;strong&gt;Windows 365 is internally built on Azure Virtual Desktop&lt;/strong&gt;, this change also affects:&lt;/p&gt;
-
-&lt;ul&gt;
-&lt;li&gt;New AVD host pools&lt;/li&gt;
-&lt;li&gt;New Windows 365 provisioning policies&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;h3 id=&quot;what-changed&quot;&gt;What Changed?&lt;/h3&gt;
-
-&lt;p&gt;With the new default configuration:&lt;/p&gt;
-
-&lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Client redirections are disabled by default&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;This includes &lt;strong&gt;clipboard (copy &amp;amp; paste)&lt;/strong&gt; and other common RDP redirections&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;As a result:&lt;/p&gt;
-
-&lt;ul&gt;
-&lt;li&gt;Older host pools (created before the change) still work as expected&lt;/li&gt;
-&lt;li&gt;New host pools and new Windows 365 Cloud PCs inherit the new, more restrictive defaults&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;Microsoft’s intention is to provide a &lt;strong&gt;more secure baseline configuration&lt;/strong&gt;, but this change is not always obvious—especially when comparing old and new environments.&lt;/p&gt;
-
-&lt;hr&gt;
-
-&lt;h2 id=&quot;the-solution&quot;&gt;The Solution&lt;/h2&gt;
-
-&lt;p&gt;The good news: &lt;strong&gt;nothing is broken&lt;/strong&gt;, and the fix is straightforward.&lt;/p&gt;
-
-&lt;p&gt;You simply need to &lt;strong&gt;explicitly enable the required redirections&lt;/strong&gt;.&lt;/p&gt;
-
-&lt;hr&gt;
-
-&lt;h3 id=&quot;solution-for-azure-virtual-desktop-avd&quot;&gt;Solution for Azure Virtual Desktop (AVD)&lt;/h3&gt;
-
-&lt;p&gt;For AVD, client redirections are controlled via the &lt;strong&gt;RDP Properties&lt;/strong&gt; on the host pool.&lt;/p&gt;
-
-&lt;p&gt;&lt;strong&gt;Steps:&lt;/strong&gt;&lt;/p&gt;
-
-&lt;ol&gt;
-&lt;li&gt;Go to the &lt;strong&gt;Azure Portal&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;Navigate to &lt;strong&gt;Azure Virtual Desktop&lt;/strong&gt; → &lt;strong&gt;Host pools&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;Select your host pool&lt;/li&gt;
-&lt;li&gt;Open &lt;strong&gt;RDP Properties&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;Enable the required redirections, such as:
-
-&lt;ul&gt;
-&lt;li&gt;Clipboard redirection&lt;/li&gt;
-&lt;li&gt;Drive redirection&lt;/li&gt;
-&lt;li&gt;Printer redirection&lt;/li&gt;
-&lt;/ul&gt;&lt;/li&gt;
-&lt;li&gt;Save the changes&lt;/li&gt;
-&lt;/ol&gt;
-
-&lt;p&gt;After refreshing the Windows App, users can immediately use &lt;strong&gt;copy and paste&lt;/strong&gt; and other redirections again.&lt;/p&gt;
-
-&lt;hr&gt;
-
-&lt;h3 id=&quot;solution-for-windows-365&quot;&gt;Solution for Windows 365&lt;/h3&gt;
-
-&lt;p&gt;Windows 365 does not expose RDP properties in the same way as AVD. Instead, redirections are controlled differently on the Cloud PC.&lt;/p&gt;
-
-&lt;p&gt;You can configure this in multiple ways:&lt;/p&gt;
-
-&lt;h4 id=&quot;local-group-policy&quot;&gt;Local Group Policy&lt;/h4&gt;
-
-&lt;p&gt;Enable the required policies locally on the Cloud PC (for example, clipboard and device redirection policies). Note: Disable the disable to enable ;-)&lt;/p&gt;
-
-&lt;p&gt;&lt;img src=&quot;../assets/images/CopyPaste-Image-01.png&quot; alt=&quot;&quot;&gt;&lt;/p&gt;
-
-&lt;h4 id=&quot;microsoft-intune-recommended&quot;&gt;Microsoft Intune (Recommended)&lt;/h4&gt;
-
-&lt;p&gt;For scalable and consistent management, use &lt;strong&gt;Microsoft Intune&lt;/strong&gt;:&lt;/p&gt;
-
-&lt;ul&gt;
-&lt;li&gt;Create a &lt;strong&gt;Settings Catalog&lt;/strong&gt; or &lt;strong&gt;Administrative Templates&lt;/strong&gt; policy&lt;/li&gt;
-&lt;li&gt;Enable the desired RDP and redirection-related settings&lt;/li&gt;
-&lt;li&gt;Assign the policy to your Windows 365 devices&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;After the policy is applied, &lt;strong&gt;copy &amp;amp; paste and other redirections work again&lt;/strong&gt;.&lt;/p&gt;
-
-&lt;h4 id=&quot;others&quot;&gt;Others&lt;/h4&gt;
-
-&lt;p&gt;You can modify the registry by using scripts.&lt;/p&gt;
-
-&lt;hr&gt;
-
-&lt;h2 id=&quot;key-takeaways&quot;&gt;Key Takeaways&lt;/h2&gt;
-
-&lt;ul&gt;
-&lt;li&gt;Copy &amp;amp; Paste issues on Windows 365 and AVD are usually &lt;strong&gt;not a bug&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;Microsoft changed the &lt;strong&gt;default host pool configuration&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;New deployments have &lt;strong&gt;client redirections disabled by default&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;Explicitly enabling redirections resolves the issue&lt;/li&gt;
-&lt;/ul&gt;
-
-&lt;p&gt;If you are rolling out new Cloud PCs or host pools, make sure to &lt;strong&gt;review and adjust the redirection settings early&lt;/strong&gt; to avoid confusion for end users.&lt;/p&gt;
-</description>
-        <pubDate>Fri, 30 Jan 2026 00:00:00 +0100</pubDate>
-        <link>https://blog.itprocloud.de/Copy-and-Paste-not-working-AVD-Windows365-CloudPC/</link>
-        <guid isPermaLink="true">https://blog.itprocloud.de/Copy-and-Paste-not-working-AVD-Windows365-CloudPC/</guid>
-        
-        
-        <category>Windows Virtual Desktop</category>
-        
-        <category>Azure Virtual Desktop</category>
-        
-        <category>Windows365</category>
         
       </item>
     
