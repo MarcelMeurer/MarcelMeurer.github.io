@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<link rel="icon" href="/assets/images/logos/icon.png">
+
+<title>AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts | ITProCloud Blog</title>
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts | ITProCloud Blog</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts" />
+<meta name="author" content="mm" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="If you are running Azure Virtual Desktop with FSLogix and autoscaling, you know the effect: the first user who logs on to a freshly started session host waits much longer than everybody after them. Black screen, a Start menu that needs seconds to open, an Explorer that is there but doesn&#39;t react to clicks. Cold start vs. warm start." />
+<meta property="og:description" content="If you are running Azure Virtual Desktop with FSLogix and autoscaling, you know the effect: the first user who logs on to a freshly started session host waits much longer than everybody after them. Black screen, a Start menu that needs seconds to open, an Explorer that is there but doesn&#39;t react to clicks. Cold start vs. warm start." />
+<link rel="canonical" href="https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/" />
+<meta property="og:url" content="https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/" />
+<meta property="og:site_name" content="ITProCloud Blog" />
+<meta property="og:image" content="https://blog.itprocloud.de/assets/images/UX-Optimizer-00.png" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-19T00:00:00+01:00" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:image" content="https://blog.itprocloud.de/assets/images/UX-Optimizer-00.png" />
+<meta property="twitter:title" content="AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"mm"},"dateModified":"2026-12-19T00:00:00+01:00","datePublished":"2026-12-19T00:00:00+01:00","description":"If you are running Azure Virtual Desktop with FSLogix and autoscaling, you know the effect: the first user who logs on to a freshly started session host waits much longer than everybody after them. Black screen, a Start menu that needs seconds to open, an Explorer that is there but doesn&#39;t react to clicks. Cold start vs. warm start.","headline":"AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts","image":"https://blog.itprocloud.de/assets/images/UX-Optimizer-00.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.itprocloud.de/assets/images/logos/itpc-logo-bottom-text.png"},"name":"mm"},"url":"https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/"}</script>
+<!-- End Jekyll SEO tag -->
+
+
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
+
+<!--- cookie banner --->
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/cookieconsent@3/build/cookieconsent.min.css" />
+
+<link href="/assets/css/screen.css" rel="stylesheet">
+
+<link href="/assets/css/main.css" rel="stylesheet">
+
+<script src="/assets/js/jquery.min.js"></script>
+
+</head>
+
+
+
+
+<body class="layout-post">
+	<!-- defer loading of font and font awesome -->
+	<!-- <noscript id="deferred-styles"> -->
+		<link rel="stylesheet" href="/assets/fa/css/all.css" crossorigin="anonymous"> 
+	<!-- </noscript> -->
+
+
+<!-- Begin Menu Navigation
+================================================== -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top mediumnavigation nav-down">
+
+    <div class="container pr-0">
+
+    <!-- Begin Logo -->
+    <a class="navbar-brand" href="/">
+    <img src="/assets/images/logos/itpc-logo-bottom-text.png" alt="ITProCloud Blog">
+    </a>
+    <!-- End Logo -->
+
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarMediumish" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarMediumish">
+
+        <!-- Begin Menu -->
+
+            <ul class="navbar-nav ml-auto">
+
+                
+                <li class="nav-item">
+                
+                <a class="nav-link" href="/index.html">Home</a>
+                </li>
+
+                <li class="nav-item">
+                <a class="nav-link" href="/tools"><b>Tools</b></a>
+                </li>
+				
+                <li class="nav-item">
+                <a class="nav-link" href="/about">About</a>
+                </li>
+
+                <li class="nav-item">
+                <a target="_blank" class="nav-link" href="#allTags">Show all tags</a>
+                </li>
+				
+				<!-- Sorted tag list from https://stackoverflow.com/questions/47135736/jekyll-sort-collections-by-size -->
+				<!-- Create a comma-separated string of all the sizes of the collections -->
+				
+				<!-- Remove last comma of string -->
+				
+				
+				<!-- Split string into array, sort DESC, and remove duplicate elements -->
+				
+				<!-- Iterate through sizes, and for each size print those collections that have this size -->
+				
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+						<li class="nav-item">
+						<a class="nav-link" href="/categories#Windows-Virtual-Desktop">Windows Virtual Desktop (75)</a>
+						</li>
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+				
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+						<li class="nav-item">
+						<a class="nav-link" href="/categories#Azure-Virtual-Desktop">Azure Virtual Desktop (74)</a>
+						</li>
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+				
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+						<li class="nav-item">
+						<a class="nav-link" href="/categories#Azure-Monitor">Azure Monitor (12)</a>
+						</li>
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+					
+					
+				  
+				
+	
+				<!-- Original tag list (unsorted) 
+				
+				
+					
+						<li class="nav-item">
+						<a class="nav-link" href="/categories#Azure-WebApp">Azure WebApp (3)</a>
+						</li>
+						
+					
+						<li class="nav-item">
+						<a class="nav-link" href="/categories#Azure-VM">Azure VM (2)</a>
+						</li>
+						
+					
+						<li class="nav-item">
+						<a class="nav-link" href="/categories#PowerShell">PowerShell (9)</a>
+						</li>
+						
+					
+				
+				-->
+								
+
+                <li class="nav-item">
+                <a target="_blank" class="nav-link" href="https://twitter.com/MarcelMeurer"><i class="fab fa-twitter"></i>
+				 <span style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;">Link to X</span>
+				</a>
+                </li>
+                <li class="nav-item">
+                <a target="_blank" class="nav-link" href="https://www.linkedin.com/in/marcel-meurer-15b46b98"><i class="fab fa-linkedin"></i>
+								 <span style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;">Link to LinkedIn</span>
+				</a>
+                </li>
+                <li class="nav-item">
+                <a target="_blank" class="nav-link" href="https://github.com/MarcelMeurer"><i class="fab fa-github"></i>
+								 <span style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;">Link GitHub</span>
+				</a>
+                </li>
+                </li>
+                <li class="nav-item">
+                <a target="_blank" class="nav-link" href="mailto:marcel.meurer@itprocloud.com?subject=Request%20from%20ITProCloud.de"><i class="far fa-envelope"></i>
+								 <span style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;">Write me a mail</span>
+				</a>
+                </li>
+
+
+                <script src="/assets/js/lunr.js"></script>
+
+
+<style>
+    .lunrsearchresult .title {color: #d9230f;}
+    .lunrsearchresult .url {color: silver;}
+    .lunrsearchresult a {display: block; color: #777;}
+    .lunrsearchresult a:hover, .lunrsearchresult a:focus {text-decoration: none;}
+    .lunrsearchresult a:hover .title {text-decoration: underline;}
+</style>
+
+
+<form class="bd-search" onSubmit="return lunr_search(document.getElementById('lunrsearch').value);">
+<label for="lunrsearch" style="position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0;">
+  Search field
+</label>
+    <input type="text" class="form-control text-small launch-modal-search" id="lunrsearch" name="q" maxlength="255" value="" placeholder="Type and enter..."/>
+</form>
+
+<div id="lunrsearchresults">
+    <ul></ul>
+</div>
+
+<script src="/assets/js/lunrsearchengine.js"></script>
+
+            </ul>
+
+        <!-- End Menu -->
+
+    </div>
+
+    </div>
+</nav>
+<!-- End Navigation
+================================================== -->
+
+<div class="site-content">
+
+<div class="container">
+
+<!-- Site Title
+================================================== -->
+<div class="mainheading">
+    <h1 class="sitetitle">ITProCloud Blog</h1>
+    <p class="lead">
+        Welcome to my blog. I'm writing this blog to share my experiences mainly in IT focused on Microsoft Azure. The blog is part of the ITProCloud GmbH.
+    </p>
+</div>
+
+<!-- Content
+================================================== -->
+<div class="main-content">
+    <!-- Begin Article
+================================================== -->
+<div class="container">
+    <div class="row">
+
+        <!-- Post Share -->
+        <div class="col-md-2 pl-0">
+            <div class="share sticky-top sticky-top-offset">
+    <p>
+        Share
+    </p>
+    <ul>
+        <li class="ml-1 mr-1">
+            <a target="_blank" href="https://twitter.com/intent/tweet?text=AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts&url=https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/" onclick="window.open(this.href, 'twitter-share', 'width=550,height=235');return false;">
+                <i class="fab fa-twitter"></i>
+            </a>
+        </li>
+
+        <li class="ml-1 mr-1">
+            <a target="_blank" href="https://facebook.com/sharer.php?u=https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/" onclick="window.open(this.href, 'facebook-share', 'width=550,height=435');return false;">
+                <i class="fab fa-facebook-f"></i>
+            </a>
+        </li>
+
+        <li class="ml-1 mr-1">
+            <a target="_blank" href="https://www.linkedin.com/shareArticle?mini=true&url=https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/&title=AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts" onclick="window.open(this.href, 'width=550,height=435');return false;">
+                <i class="fab fa-linkedin-in"></i>
+            </a>
+        </li>
+    </ul>
+    
+    <div class="sep">
+    </div>
+    <ul>
+        <li>
+        <a class="small smoothscroll" href="#disqus_thread"></a>
+        </li>
+    </ul>
+    
+</div>
+
+        </div>
+
+        <!-- Post -->
+        
+
+        <div class="col-md-9 flex-first flex-md-unordered">
+            <div class="mainheading">
+
+                <!-- Author Box -->
+                
+                <div class="row post-top-meta">
+                    <div class="col-xs-12 col-md-3 col-lg-2 text-center text-md-left mb-4 mb-md-0">
+                        
+                        <img class="author-thumb" src="/assets/images/avatar-mm.png" alt="Marcel">
+                        
+                    </div>
+                    <div class="col-xs-12 col-md-9 col-lg-10 text-center text-md-left">
+                        <a target="_blank" class="link-dark" href="https://blog.itprocloud.de">Marcel</a><a target="_blank" href="https://twitter.com/MarcelMeurer" class="btn follow">Follow</a>
+                        <span class="author-description">That's me: Marcel</span>
+                    </div>
+                </div>
+                
+
+                <!-- Post Title -->
+                <h1 class="posttitle">AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts</h1>
+
+            </div>
+
+            <!-- Adsense if enabled from _config.yml (change your pub id and slot) -->
+            
+            <!-- End Adsense -->
+
+            <!-- Post Featured Image -->
+            
+
+            
+            <img class="featured-image img-fluid" src="/assets/images/UX-Optimizer-00.png" alt="Hydra UX Optimizer overview on a session host: service running, warm-up at the next boot, CPU management off, and the last warm-up">
+            
+
+            
+            <!-- End Featured Image -->
+
+            <!-- Post Content -->
+            <div class="article-post">
+                <!-- Toc if any -->
+                
+                    
+                    <div class="toc mt-4 mb-4 lead">
+                        <h3 class="font-weight-bold">Summary</h3>
+                        <ul>
+<li><a href="#what-happens-at-the-first-logon">What happens at the first logon?</a></li>
+<li><a href="#restart-vs-deallocate-the-missing-piece">Restart vs. deallocate: the missing piece</a></li>
+<li><a href="#how-to-read-4-gb-in-30-seconds">How to read 4 GB in 30 seconds</a></li>
+<li><a href="#what-we-built-the-hydra-ux-optimizer">What we built: the Hydra UX Optimizer</a>
+
+<ul>
+<li><a href="#the-logon-log">The logon log</a></li>
+</ul></li>
+<li><a href="#the-results">The results</a></li>
+<li><a href="#cpu-prioritization-on-multi-session-hosts">CPU prioritization on multi-session hosts</a></li>
+<li><a href="#how-to-use-it-in-hydra">How to use it in Hydra</a></li>
+<li><a href="#conclusion">Conclusion</a></li>
+</ul>
+                    </div>
+                
+                <!-- End Toc -->
+                <p>If you are running Azure Virtual Desktop with FSLogix and autoscaling, you know the effect: the first user who logs on to a freshly started session host waits much longer than everybody after them. Black screen, a Start menu that needs seconds to open, an Explorer that is there but doesn&#39;t react to clicks. Cold start vs. warm start.</p>
+
+<p>Earlier this year, this blog showed a workaround for it: a <a href="https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/">warm-up script</a> that creates a temporary local user after each VM start and logs it on via RDP to localhost. It worked, but it was never a clean solution. A local user account, RDP to localhost that has to be relaxed, and the script that needed an update after a Windows update in February. That post already called it a workaround until a more pragmatic solution is found.</p>
+
+<p>This post is about <strong>that</strong> solution. A few weeks of tracing showed what really happens during the first logon, and the result is a small service: the <strong>Hydra UX Optimizer</strong>. It is part of <a href="https://docs.gohydra.com/hydra/3.1.0/hydra-ux-optimizer">Hydra 3.1.0</a> as a preview feature and makes the warm-up user obsolete. As a side job, it can also lower the CPU priority of single processes that make a multi-session host slow for everybody.</p>
+
+<h2 id="what-happens-at-the-first-logon">What happens at the first logon?</h2>
+
+<p>The first question: is it really the first logon after boot, or something else? The tests ran with the Hydra UX Analyzer, our internal ETW-based capture tool. It records disk I/O, file and registry access, waits between threads and the logon phases of Winlogon, the User Profile Service, FSLogix and AppX. Always the same pattern: user A logs on (first logon after boot), logs off, logs on again, then user B.</p>
+
+<p>The test host was a Windows 11 Enterprise multi-session 25H2 VM (Standard_D2ads_v6) with a Premium SSD OS disk and FSLogix profile containers on Azure Files.</p>
+
+<p>Some numbers from one of these captures, in the 120 seconds after the logon started:</p>
+
+<table><thead>
+<tr>
+<th></th>
+<th>First logon after boot</th>
+<th>Second logon</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>Read from the OS disk</td>
+<td>396 MB</td>
+<td>68 MB</td>
+</tr>
+<tr>
+<td>Average disk latency</td>
+<td>35.9 ms</td>
+<td>7.3 ms</td>
+</tr>
+<tr>
+<td>FSLogix Winlogon step (<code>frxmid</code>)</td>
+<td>32.6 s</td>
+<td>2.4 s</td>
+</tr>
+<tr>
+<td>Explorer started after</td>
+<td>37 s</td>
+<td>3.6 s</td>
+</tr>
+</tbody></table>
+
+<p>So the first logon is not doing different things. It&#39;s doing the same things, but it has to read almost everything from disk. Where does the time go?</p>
+
+<ul>
+<li><strong>AppX registration.</strong> With profile containers, FSLogix re-registers the user&#39;s AppX packages at each logon (<a href="https://learn.microsoft.com/fslogix/reference-configuration-settings">InstallAppxPackages</a>, default 1). The Winlogon step of FSLogix waits for that. In the first logon, the AppX service spent around 14 seconds mostly waiting on hard faults and reads of cold files: <code>AppxPackaging.dll</code>, <code>OpcServices.dll</code>, the AppX deployment extensions, and the <code>AppxManifest.xml</code> and <code>resources.pri</code> of many packages. In the second logon, the same files came from memory.</li>
+<li><strong>The first click on Start.</strong> The Start menu host isn&#39;t running before the first click. Its start read 68 MB from disk, mostly DLLs (<code>StartMenu.dll</code>, <code>Microsoft.UI.Xaml.dll</code>, ...). In the second logon: 0 MB.</li>
+</ul>
+
+<p>That explains why the warm-up user helped: it simply did a full logon first and left the files in memory.</p>
+
+<h2 id="restart-vs-deallocate-the-missing-piece">Restart vs. deallocate: the missing piece</h2>
+
+<p>Then something odd showed up in the tests: the first logon after a <em>deallocation</em> was clearly slower than the first logon after a <em>restart</em> inside Windows. In both cases, the memory of the VM is empty. So what else is cold?</p>
+
+<p>The disk cache of the physical server. A deallocated VM leaves its physical host, and on the next start, Azure usually places it on another server (<a href="https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/windows-vm-ghostednic-troubleshooting">Microsoft mentions it here</a>). OS disks use host caching (ReadWrite by default, see <a href="https://learn.microsoft.com/azure/virtual-machines/premium-storage-performance">Azure premium storage: design for high performance</a>), and that cache lives on the physical server. After a deallocation, it&#39;s empty, and every read goes to the storage backend.</p>
+
+<p>And that&#39;s exactly what autoscaling does every day: deallocate in the evening, start in the morning. Every morning is a cold start.</p>
+
+<p><strong>Important to know:</strong> That also means a test with a simple restart doesn&#39;t show the problem. Deallocate the VM, start it, and log on as the first user.</p>
+
+<h2 id="how-to-read-4-gb-in-30-seconds">How to read 4 GB in 30 seconds</h2>
+
+<p>So the idea was clear: after the start, before users arrive, read the files the first logon needs. Into memory and into the Azure host cache.</p>
+
+<p>The first try was the obvious one: read the files normally (DLLs mapped the way Windows loads them). On a cold disk, that ran at only 13–17 MB/s. Reading 4 GB took four to five minutes. Too slow, if users connect a minute after the start.</p>
+
+<p>The second try: read the files unbuffered (<code>FILE_FLAG_NO_BUFFERING</code>), in 1 MB pieces, 16 reads in parallel. That bypasses the Windows file cache, so it costs no VM memory, but the data still passes through the Azure host cache and fills it. Result: 130–155 MB/s, 4 GB in about 30 seconds. And reading the same files into memory afterwards ran at around 400 MB/s because they now came from the host cache.</p>
+
+<p>The real surprise: filling <strong>only</strong> the host cache, with nothing in the VM&#39;s memory, made the first logon almost as fast as a full warm-up. Shell start went from 18.6 seconds to 10–11 seconds in that test round, mostly because the AppX registration was faster.</p>
+
+<h2 id="what-we-built-the-hydra-ux-optimizer">What we built: the Hydra UX Optimizer</h2>
+
+<p>The Hydra UX Optimizer is a small Windows service. It runs in user mode (no driver, no filter, nothing injected), and it doesn&#39;t need the Hydra Agent. After each boot, it does the following:</p>
+
+<ol>
+<li>Waits 5 seconds after its start, then starts the services the logon needs (by default <code>AppXSvc</code> and <code>StateRepository</code>).</li>
+<li><strong>Phase 1, host cache:</strong> reads the files of the warm-up list unbuffered. That fills the Azure host cache and uses no VM memory.</li>
+<li><strong>Phase 2, memory:</strong> reads the same files into the Windows file cache, now quickly from the host cache. By default at most 2 GB and at most half of the free memory. Windows gives that memory back as soon as a program needs it.</li>
+<li><strong>Stops as soon as a user connects.</strong> What was read so far stays in the caches.</li>
+</ol>
+
+<p>The whole warm-up takes about a minute on a Premium SSD. It only runs in the first 30 minutes after boot.</p>
+
+<p>Point 4 was a lesson learned the hard way. In the first tests with Start VM on Connect, the warm-up was still running when the user logged on. It competed with the logon, and the FSLogix profile attach went from about 3 seconds to 8–9 seconds. In the worst case, the logon was 14 seconds slower than without any warm-up. Now the warm-up stops at the connect, and it reads the most important files first, so even a short warm-up covers the logon.</p>
+
+<p><img src="../assets/images/UX-Optimizer-01.png" alt="Hydra UX Optimizer warm-up page with phase 1 host cache, phase 2 memory limits and the stop on connect option"></p>
+
+<h3 id="the-logon-log">The logon log</h3>
+
+<p>To see if it helps, the service writes one line per logon with the time of each step: profile, FSLogix attach, AppX registration, Group Policy, Explorer start. It also says whether the VM was restarted or deallocated, and how far the warm-up got before the user connected. The same data goes to the event log <code>Hydra-UXOptimizer-Service/Operational</code>, so you can collect it with the Azure Monitor Agent into Log Analytics.</p>
+
+<h2 id="the-results">The results</h2>
+
+<p>All numbers are from a test host pool, from deallocated starts with FSLogix. The table shows the Explorer start of the first logon after the start (seconds from the start of the logon):</p>
+
+<table><thead>
+<tr>
+<th>Scenario</th>
+<th>Without warm-up</th>
+<th>With warm-up</th>
+<th>Difference</th>
+</tr>
+</thead><tbody>
+<tr>
+<td>Start VM on Connect (7 vs. 6 logons, warm-up stopped at the connect)</td>
+<td>23.6 s</td>
+<td>16.1 s</td>
+<td>-32%</td>
+</tr>
+<tr>
+<td>AppX registration in the same runs</td>
+<td>10.7 s</td>
+<td>5.1 s</td>
+<td>-52%</td>
+</tr>
+<tr>
+<td>Logon ~10 minutes after the start (5 + 5 logons)</td>
+<td>13.4 s</td>
+<td>9.8 s</td>
+<td>-27%</td>
+</tr>
+<tr>
+<td>Same, later that evening (3 + 3 logons)</td>
+<td>9.6 s</td>
+<td>8.0 s</td>
+<td>-17%</td>
+</tr>
+</tbody></table>
+
+<p>The last two rows show something important: logon times on the same host drift by the hour and by the day. One evening, both scenarios got faster at the same time, from something outside the VM. That&#39;s why only runs that alternate with and without the warm-up on the same host in the same period are compared here. One baseline logon tells you nothing.</p>
+
+<p>The biggest gain is with a scheduled start (Hydra autoscale or a scaling plan that starts hosts before working hours): the warm-up is done when users arrive. With Start VM on Connect, the user connects 20–40 seconds after the service starts, so the warm-up only gets part of the way. It still helped clearly in the tests.</p>
+
+<p>Where it doesn&#39;t help:
+- <strong>Ephemeral OS disks:</strong> no effect.
+- <strong>Personal hosts:</strong> usually no FSLogix, so little effect.
+- <strong>A restart inside Windows:</strong> the host cache is still warm anyway.
+- <strong>OS disk without host caching:</strong> phase 1 brings nothing; only the memory phase works.</p>
+
+<h2 id="cpu-prioritization-on-multi-session-hosts">CPU prioritization on multi-session hosts</h2>
+
+<p>The second function has nothing to do with the logon, but it fits the same service. On a multi-session host, one process (a runaway browser tab, a script, a big Excel calculation) can make the host slow for everybody.</p>
+
+<p>Windows already shares the CPU between sessions on multi-session hosts (Dynamic Fair Share Scheduling). The UX Optimizer adds a rule on top: <strong>only while the host is busy</strong>, it lowers the priority of the processes that use the most CPU, so Windows serves the other users first. With the default settings:</p>
+
+<ul>
+<li>The host counts as busy at 90% CPU (70% for processes of disconnected sessions; nobody is waiting for them).</li>
+<li>A process above 25% of the machine (at least one core) goes to <em>Below normal</em>. If the host is still busy 60 seconds later, it goes to <em>Idle</em>.</li>
+<li>If one session&#39;s processes together use more than 40%, the busiest one is lowered (that catches a browser with many busy tabs).</li>
+<li>When the host calms down, the priority comes back one step at a time.</li>
+<li>New processes are left alone for 30 seconds, so logons and app starts don&#39;t get slower.</li>
+</ul>
+
+<p>Nothing is killed, suspended or capped. A lower priority costs nothing while the CPU has room. System processes, FSLogix, the shell, and Teams, Zoom and Webex are never touched, because a call with a lowered priority can stutter.</p>
+
+<p>It&#39;s <strong>off</strong> by default. Recommendation: switch it on in <em>Log</em> mode first. Then it only writes what it <em>would</em> do into <code>cpu-actions.csv</code>. Read that for a few days, then switch to <em>Act</em>.</p>
+
+<p><img src="../assets/images/UX-Optimizer-02.png" alt="Hydra UX Optimizer CPU management page in Log mode with the default thresholds: process 25%, session 40%, host busy at 90%"></p>
+
+<h2 id="how-to-use-it-in-hydra">How to use it in Hydra</h2>
+
+<p>You need Hydra 3.1.0 or newer.</p>
+
+<ul>
+<li>Open the host pool, <strong>Configuration</strong> -&gt; <strong>New Session Host Rollout</strong> and check <strong>Install UX Optimizer (preview)</strong>. Every new session host gets it at rollout. Warm-up is on by default.</li>
+</ul>
+
+<p><img src="../assets/images/UX-Optimizer-03.png" alt="Hydra host pool configuration, New Session Host Rollout tab with Install UX Optimizer (preview) checked"></p>
+
+<ul>
+<li>For the settings, go to <strong>Configuration</strong> -&gt; <strong>Hosts</strong> -&gt; section <strong>Hydra UX Optimizer</strong>: check <strong>Enabled</strong>, then <strong>Enable warm-up</strong> and, if you want it, <strong>Enable process handling</strong> (CPU management).</li>
+</ul>
+
+<p><img src="../assets/images/UX-Optimizer-04.png" alt="Hydra host pool Hosts tab, Hydra UX Optimizer section with Enabled, Enable warm-up and Enable process handling checked, only log unchecked"></p>
+
+<ul>
+<li>For existing hosts, run a script collection with the tasks <strong>VM - Deploy Hydra UX Optimizer</strong> and <strong>VM - Apply OS Settings</strong>. You can do that while users are logged on. The warm-up starts with the next boot.</li>
+</ul>
+
+<p><strong>Recommendation for process handling:</strong> Start with <strong>Process handling: only log (test)</strong> checked. Then it only writes what it <em>would</em> do. After a few days, look at <code>cpu-actions.csv</code> (or the event log), uncheck the option and run <strong>VM - Apply OS Settings</strong> on the hosts.</p>
+
+<p><strong>Tip:</strong> Test it with one host pool first. Let users work a few days, then compare the <code>explorer_start_s</code> of the first logons after a start in the logon log, with and without the warm-up.</p>
+
+<p>All settings, the registry values for Group Policy or Intune, and the troubleshooting steps are in the <a href="https://docs.gohydra.com/hydra/3.1.0/hydra-ux-optimizer">Hydra documentation</a>.</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>The warm-up user did the right thing for the wrong reason: it warmed up the VM&#39;s memory, but the bigger part of the cold start after a deallocation sits in the Azure host cache. Reading the files unbuffered right after the start fixes most of it in about a minute, without a user account, without RDP to localhost, and without fighting Windows updates.</p>
+
+<p>If you still use the warm-up script from the old post: switch to the UX Optimizer and remove the scheduled task from your image.</p>
+
+<p>It&#39;s a preview, so please give us feedback, especially numbers from your environment: how much does it help with other images and disk types?</p>
+
+<p><strong>Try it yourself:</strong> Test Hydra for Azure Virtual Desktop right here: <a href="https://marketplace.microsoft.com/en-us/product/itprocloudgmbh1628775137215.hydra-deploy-d1">Hydra on the Microsoft Marketplace</a></p>
+
+<hr>
+
+<p><em>AI Disclosure: This article was drafted with the assistance of Artificial Intelligence tools for linguistic refinement, structure, and text clarity in accordance with EU AI Act disclosure guidelines. All technical concepts, architectural evaluations, factual insights, and core content were independently curated and authored by the human author.</em></p>
+
+            </div>
+
+            <!-- Rating -->
+            
+
+            <!-- Post Date -->
+            <p>
+            <small>
+                <span class="post-date"><time class="post-date" datetime="2026-12-19">19 Dec 2026</time></span>           
+                
+                </small>
+            </p>
+
+            <!-- Post Categories -->
+            <div class="after-post-cats">
+                <ul class="tags mb-4">
+                    
+                    
+                    <li>
+                        <a class="smoothscroll" href="/categories#Azure-Virtual-Desktop">Azure Virtual Desktop</a>
+                    </li>
+                    
+                    <li>
+                        <a class="smoothscroll" href="/categories#Windows-Virtual-Desktop">Windows Virtual Desktop</a>
+                    </li>
+                    
+                </ul>
+            </div>
+            <!-- End Categories -->
+
+            <!-- Post Tags -->
+            <div class="after-post-tags">
+                <ul class="tags">
+                    
+                    
+                </ul>
+            </div>
+            <!-- End Tags -->
+
+            <!-- Prev/Next -->
+            <div class="row PageNavigation d-flex justify-content-between font-weight-bold">
+            
+            <a class="prev d-block col-md-6" href="/Update-Image-Issue-Sysprep-Windows-11-23H2-25H2/"> &laquo; AVD / Windows 365 Image Creation Hangs at Sysprep_Clean_Opk / Waiting for shutdown</a>
+            
+            
+            <div class="clearfix"></div>
+            </div>
+            <!-- End Categories -->
+
+        </div>
+        <!-- End Post -->
+
+    </div>
+</div>
+<!-- End Article
+================================================== -->
+
+<!-- Begin Comments
+================================================== -->
+
+<!--End Comments
+================================================== -->
+
+<!-- Review with LD-JSON, adapt it for your needs if you like, but make sure you test the generated HTML source code first: 
+https://search.google.com/structured-data/testing-tool/u/0/
+================================================== -->
+
+</div>
+
+
+    
+</div>
+
+<!-- Categories Jumbotron
+================================================== -->
+<div id="allTags" class="jumbotron fortags">
+	<div class="d-md-flex h-100">
+		<div class="col-md-4 transpdark align-self-center text-center h-100">
+            <div class="d-md-flex align-items-center justify-content-center h-100">
+                <h2 class="d-md-block align-self-center py-1 font-weight-light">Explore by tags <span class="d-none d-md-inline">→</span></h2>
+            </div>
+		</div>
+		<div class="col-md-8 p-5 align-self-center text-center">
+            
+            
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-WebApp">Azure WebApp (3)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-VM">Azure VM (2)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#PowerShell">PowerShell (9)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-Monitor">Azure Monitor (12)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Log-Analytics">Log Analytics (9)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-AD">Azure AD (4)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#OneDrive">OneDrive (2)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-IoT">Azure IoT (1)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-Functions">Azure Functions (1)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-Marketplace">Azure Marketplace (1)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure">Azure (8)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Windows-Virtual-Desktop">Windows Virtual Desktop (75)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Events">Events (2)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-Virtual-Desktop">Azure Virtual Desktop (74)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-Webapp">Azure Webapp (1)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#ADConnect">ADConnect (1)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Azure-Stack-HCI">Azure Stack HCI (1)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Entra">Entra (2)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Windows365">Windows365 (1)</a>
+                
+                    <a class="mt-1 mb-1" href="/categories#Windows-365">Windows 365 (3)</a>
+                
+            
+            
+		</div>
+	</div>
+</div>
+
+<!-- Begin Footer
+================================================== -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-5 col-sm-5 text-center text-lg-left">
+                Copyright © 2026 ITProCloud Blog 
+            </div>
+            <div class="col-md-4 col-sm-4 text-center text-lg-left">
+                <a href="/Impressum">Impressum</a>/<a href="/ImpressumEn">Imprint</a> - 
+                <a href="/privacyDe">Datenschutz</a> - 
+				<a href="/privacyEn">Privacy</a> - 
+				<a href="#" id="open_preferences_center">Update cookies preferences</a>
+            </div>
+            <div class="col-md-3 col-sm-3 text-center text-lg-right">    
+                <a target="_blank" href="https://www.wowthemes.net/mediumish-free-jekyll-template/">Mediumish Jekyll Theme</a> by WowThemes.net
+            </div>
+        </div>
+    </div>
+</footer>
+<!-- End Footer
+================================================== -->
+
+</div> <!-- /.site-content -->
+
+<!-- Scripts
+================================================== -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.6/umd/popper.min.js" integrity="sha384-wHAiFfRlMFy6i5SRaxvfOCifBUQy1xHdJ/yoi7FRNXMRBu5WHdZYu1hA6ZOblgut" crossorigin="anonymous"></script>
+
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.2.1/js/bootstrap.min.js" integrity="sha384-B0UglyR+jN6CkvvICOB2joaf5I4l3gm9GU6Hc1og6Ls7i6U/mkkaduKaBhlAXv9k" crossorigin="anonymous"></script>
+
+<script src="/assets/js/mediumish.js"></script>
+
+
+
+<script src="/assets/js/ie10-viewport-bug-workaround.js"></script> 
+
+
+<script id="dsq-count-scr" src="//.disqus.com/count.js"></script>
+
+
+<!-- Cookie Consent by TermsFeed https://www.TermsFeed.com created on https://www.cookieconsent.com/ -->
+<script type="text/javascript" src="https://www.termsfeed.com/public/cookie-consent/4.1.0/cookie-consent.js" charset="UTF-8"></script>
+<script type="text/javascript" charset="UTF-8">
+document.addEventListener('DOMContentLoaded', function () {
+cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palette":"light","language":"en","page_load_consent_levels":["strictly-necessary"],"notice_banner_reject_button_hide":false,"preferences_center_close_button_hide":false,"page_refresh_confirmation_buttons":false,"website_name":"blog.ITProCloud.de","website_privacy_policy_url":"https://blog.itprocloud.de/privacyEn/"});
+});
+</script>
+
+<!-- Google Analytics -->
+<!-- Google tag (gtag.js) -->
+<script type="text/plain" data-cookie-consent="tracking" async src="https://www.googletagmanager.com/gtag/js?id=G-LPJZ1BMG3V">
+</script>
+<script type="text/plain" data-cookie-consent="tracking">
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-LPJZ1BMG3V');
+</script>
+<!-- end of Google Analytics-->
+
+<noscript>Free cookie consent management tool by <a href="https://www.termsfeed.com/">TermsFeed</a></noscript>
+<!-- End Cookie Consent by TermsFeed https://www.TermsFeed.com -->
+
+</body>
+</html>

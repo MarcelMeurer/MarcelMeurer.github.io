@@ -14,8 +14,8 @@
 <meta property="og:title" content="Improve AVD User Experience: Warm-Up to decreas User login time" />
 <meta name="author" content="mm" />
 <meta property="og:locale" content="en_US" />
-<meta name="description" content="Note: This post and the scripts was updated to run after some changes coming with a Windows Update in February 2026" />
-<meta property="og:description" content="Note: This post and the scripts was updated to run after some changes coming with a Windows Update in February 2026" />
+<meta name="description" content="Update (December 2026): The warm-up user is no longer needed. I found out what really makes the first logon slow and built a better solution, the Hydra UX Optimizer: AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts" />
+<meta property="og:description" content="Update (December 2026): The warm-up user is no longer needed. I found out what really makes the first logon slow and built a better solution, the Hydra UX Optimizer: AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts" />
 <link rel="canonical" href="https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/" />
 <meta property="og:url" content="https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/" />
 <meta property="og:site_name" content="ITProCloud Blog" />
@@ -26,7 +26,7 @@
 <meta property="twitter:image" content="https://blog.itprocloud.de/assets/images/AVD-UX-WarmUp-00.png" />
 <meta property="twitter:title" content="Improve AVD User Experience: Warm-Up to decreas User login time" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"mm"},"dateModified":"2026-03-10T00:00:00+01:00","datePublished":"2026-03-10T00:00:00+01:00","description":"Note: This post and the scripts was updated to run after some changes coming with a Windows Update in February 2026","headline":"Improve AVD User Experience: Warm-Up to decreas User login time","image":"https://blog.itprocloud.de/assets/images/AVD-UX-WarmUp-00.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.itprocloud.de/assets/images/logos/itpc-logo-bottom-text.png"},"name":"mm"},"url":"https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/"}</script>
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"mm"},"dateModified":"2026-03-10T00:00:00+01:00","datePublished":"2026-03-10T00:00:00+01:00","description":"Update (December 2026): The warm-up user is no longer needed. I found out what really makes the first logon slow and built a better solution, the Hydra UX Optimizer: AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts","headline":"Improve AVD User Experience: Warm-Up to decreas User login time","image":"https://blog.itprocloud.de/assets/images/AVD-UX-WarmUp-00.png","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://blog.itprocloud.de/assets/images/logos/itpc-logo-bottom-text.png"},"name":"mm"},"url":"https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/"}</script>
 <!-- End Jekyll SEO tag -->
 
 
@@ -140,7 +140,7 @@
 					
 					
 						<li class="nav-item">
-						<a class="nav-link" href="/categories#Windows-Virtual-Desktop">Windows Virtual Desktop (74)</a>
+						<a class="nav-link" href="/categories#Windows-Virtual-Desktop">Windows Virtual Desktop (75)</a>
 						</li>
 					
 				  
@@ -212,7 +212,7 @@
 					
 					
 						<li class="nav-item">
-						<a class="nav-link" href="/categories#Azure-Virtual-Desktop">Azure Virtual Desktop (73)</a>
+						<a class="nav-link" href="/categories#Azure-Virtual-Desktop">Azure Virtual Desktop (74)</a>
 						</li>
 					
 				  
@@ -408,7 +408,9 @@
     <div class="article-post">
 	
 		<!-- change content to anchor styled output -->
-		<p><em>Note:</em> This post and the scripts was updated to run after some changes coming with a Windows Update in February 2026</p>
+		<p><strong>Update (December 2026):</strong> The warm-up user is no longer needed. I found out what really makes the first logon slow and built a better solution, the Hydra UX Optimizer: <a href="https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/">AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts</a></p>
+
+<p><em>Note:</em> This post and the scripts was updated to run after some changes coming with a Windows Update in February 2026</p>
 
 <p>If you are running Azure Virtual Desktop with FSLogix, the first login to a host takes longer than the following logins. I also wrote about this effect (I call is Cold vs. Warm start) a few weeks ago here: <a href="https://lnkd.in/eEQHP5gA">https://lnkd.in/eEQHP5gA</a> and <a href="https://www.linkedin.com/posts/marcelmeurer_azurevirtualdesktop-coldstart-warmstart-activity-7227298731124019200--nsM">https://www.linkedin.com/posts/marcelmeurer_azurevirtualdesktop-coldstart-warmstart-activity-7227298731124019200--nsM</a></p>
 
@@ -470,7 +472,9 @@
 
 <p>The script is available <a href="https://gist.github.com/MarcelMeurer/1044690ed2619c145305e8cc335948a5">here</a></p>
 
-		<!--<p><em>Note:</em> This post and the scripts was updated to run after some changes coming with a Windows Update in February 2026</p>
+		<!--<p><strong>Update (December 2026):</strong> The warm-up user is no longer needed. I found out what really makes the first logon slow and built a better solution, the Hydra UX Optimizer: <a href="https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/">AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts</a></p>
+
+<p><em>Note:</em> This post and the scripts was updated to run after some changes coming with a Windows Update in February 2026</p>
 
 <p>If you are running Azure Virtual Desktop with FSLogix, the first login to a host takes longer than the following logins. I also wrote about this effect (I call is Cold vs. Warm start) a few weeks ago here: <a href="https://lnkd.in/eEQHP5gA">https://lnkd.in/eEQHP5gA</a> and <a href="https://www.linkedin.com/posts/marcelmeurer_azurevirtualdesktop-coldstart-warmstart-activity-7227298731124019200--nsM">https://www.linkedin.com/posts/marcelmeurer_azurevirtualdesktop-coldstart-warmstart-activity-7227298731124019200--nsM</a></p>
 
@@ -558,11 +562,11 @@
                 
                     <a class="mt-1 mb-1" href="/categories#Azure">Azure (8)</a>
                 
-                    <a class="mt-1 mb-1" href="/categories#Windows-Virtual-Desktop">Windows Virtual Desktop (74)</a>
+                    <a class="mt-1 mb-1" href="/categories#Windows-Virtual-Desktop">Windows Virtual Desktop (75)</a>
                 
                     <a class="mt-1 mb-1" href="/categories#Events">Events (2)</a>
                 
-                    <a class="mt-1 mb-1" href="/categories#Azure-Virtual-Desktop">Azure Virtual Desktop (73)</a>
+                    <a class="mt-1 mb-1" href="/categories#Azure-Virtual-Desktop">Azure Virtual Desktop (74)</a>
                 
                     <a class="mt-1 mb-1" href="/categories#Azure-Webapp">Azure Webapp (1)</a>
                 

@@ -5,9 +5,223 @@
     <description>Welcome to my blog. I&apos;m writing this blog to share my experiences mainly in IT focused on Microsoft Azure. The blog is part of the ITProCloud GmbH.</description>
     <link>https://blog.itprocloud.de/</link>
     <atom:link href="https://blog.itprocloud.de/feed.xml" rel="self" type="application/rss+xml"/>
-    <pubDate>Fri, 30 Oct 2026 17:00:13 +0100</pubDate>
-    <lastBuildDate>Fri, 30 Oct 2026 17:00:13 +0100</lastBuildDate>
+    <pubDate>Sat, 19 Dec 2026 17:50:23 +0100</pubDate>
+    <lastBuildDate>Sat, 19 Dec 2026 17:50:23 +0100</lastBuildDate>
     <generator>Jekyll v3.10.0</generator>
+    
+      <item>
+        <title>AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts</title>
+        <description>&lt;p&gt;If you are running Azure Virtual Desktop with FSLogix and autoscaling, you know the effect: the first user who logs on to a freshly started session host waits much longer than everybody after them. Black screen, a Start menu that needs seconds to open, an Explorer that is there but doesn&amp;#39;t react to clicks. Cold start vs. warm start.&lt;/p&gt;
+
+&lt;p&gt;Earlier this year, this blog showed a workaround for it: a &lt;a href=&quot;https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/&quot;&gt;warm-up script&lt;/a&gt; that creates a temporary local user after each VM start and logs it on via RDP to localhost. It worked, but it was never a clean solution. A local user account, RDP to localhost that has to be relaxed, and the script that needed an update after a Windows update in February. That post already called it a workaround until a more pragmatic solution is found.&lt;/p&gt;
+
+&lt;p&gt;This post is about &lt;strong&gt;that&lt;/strong&gt; solution. A few weeks of tracing showed what really happens during the first logon, and the result is a small service: the &lt;strong&gt;Hydra UX Optimizer&lt;/strong&gt;. It is part of &lt;a href=&quot;https://docs.gohydra.com/hydra/3.1.0/hydra-ux-optimizer&quot;&gt;Hydra 3.1.0&lt;/a&gt; as a preview feature and makes the warm-up user obsolete. As a side job, it can also lower the CPU priority of single processes that make a multi-session host slow for everybody.&lt;/p&gt;
+
+&lt;h2 id=&quot;what-happens-at-the-first-logon&quot;&gt;What happens at the first logon?&lt;/h2&gt;
+
+&lt;p&gt;The first question: is it really the first logon after boot, or something else? The tests ran with the Hydra UX Analyzer, our internal ETW-based capture tool. It records disk I/O, file and registry access, waits between threads and the logon phases of Winlogon, the User Profile Service, FSLogix and AppX. Always the same pattern: user A logs on (first logon after boot), logs off, logs on again, then user B.&lt;/p&gt;
+
+&lt;p&gt;The test host was a Windows 11 Enterprise multi-session 25H2 VM (Standard_D2ads_v6) with a Premium SSD OS disk and FSLogix profile containers on Azure Files.&lt;/p&gt;
+
+&lt;p&gt;Some numbers from one of these captures, in the 120 seconds after the logon started:&lt;/p&gt;
+
+&lt;table&gt;&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;th&gt;First logon after boot&lt;/th&gt;
+&lt;th&gt;Second logon&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Read from the OS disk&lt;/td&gt;
+&lt;td&gt;396 MB&lt;/td&gt;
+&lt;td&gt;68 MB&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Average disk latency&lt;/td&gt;
+&lt;td&gt;35.9 ms&lt;/td&gt;
+&lt;td&gt;7.3 ms&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;FSLogix Winlogon step (&lt;code&gt;frxmid&lt;/code&gt;)&lt;/td&gt;
+&lt;td&gt;32.6 s&lt;/td&gt;
+&lt;td&gt;2.4 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Explorer started after&lt;/td&gt;
+&lt;td&gt;37 s&lt;/td&gt;
+&lt;td&gt;3.6 s&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+
+&lt;p&gt;So the first logon is not doing different things. It&amp;#39;s doing the same things, but it has to read almost everything from disk. Where does the time go?&lt;/p&gt;
+
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;AppX registration.&lt;/strong&gt; With profile containers, FSLogix re-registers the user&amp;#39;s AppX packages at each logon (&lt;a href=&quot;https://learn.microsoft.com/fslogix/reference-configuration-settings&quot;&gt;InstallAppxPackages&lt;/a&gt;, default 1). The Winlogon step of FSLogix waits for that. In the first logon, the AppX service spent around 14 seconds mostly waiting on hard faults and reads of cold files: &lt;code&gt;AppxPackaging.dll&lt;/code&gt;, &lt;code&gt;OpcServices.dll&lt;/code&gt;, the AppX deployment extensions, and the &lt;code&gt;AppxManifest.xml&lt;/code&gt; and &lt;code&gt;resources.pri&lt;/code&gt; of many packages. In the second logon, the same files came from memory.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The first click on Start.&lt;/strong&gt; The Start menu host isn&amp;#39;t running before the first click. Its start read 68 MB from disk, mostly DLLs (&lt;code&gt;StartMenu.dll&lt;/code&gt;, &lt;code&gt;Microsoft.UI.Xaml.dll&lt;/code&gt;, ...). In the second logon: 0 MB.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;That explains why the warm-up user helped: it simply did a full logon first and left the files in memory.&lt;/p&gt;
+
+&lt;h2 id=&quot;restart-vs-deallocate-the-missing-piece&quot;&gt;Restart vs. deallocate: the missing piece&lt;/h2&gt;
+
+&lt;p&gt;Then something odd showed up in the tests: the first logon after a &lt;em&gt;deallocation&lt;/em&gt; was clearly slower than the first logon after a &lt;em&gt;restart&lt;/em&gt; inside Windows. In both cases, the memory of the VM is empty. So what else is cold?&lt;/p&gt;
+
+&lt;p&gt;The disk cache of the physical server. A deallocated VM leaves its physical host, and on the next start, Azure usually places it on another server (&lt;a href=&quot;https://learn.microsoft.com/troubleshoot/azure/virtual-machines/windows/windows-vm-ghostednic-troubleshooting&quot;&gt;Microsoft mentions it here&lt;/a&gt;). OS disks use host caching (ReadWrite by default, see &lt;a href=&quot;https://learn.microsoft.com/azure/virtual-machines/premium-storage-performance&quot;&gt;Azure premium storage: design for high performance&lt;/a&gt;), and that cache lives on the physical server. After a deallocation, it&amp;#39;s empty, and every read goes to the storage backend.&lt;/p&gt;
+
+&lt;p&gt;And that&amp;#39;s exactly what autoscaling does every day: deallocate in the evening, start in the morning. Every morning is a cold start.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;Important to know:&lt;/strong&gt; That also means a test with a simple restart doesn&amp;#39;t show the problem. Deallocate the VM, start it, and log on as the first user.&lt;/p&gt;
+
+&lt;h2 id=&quot;how-to-read-4-gb-in-30-seconds&quot;&gt;How to read 4 GB in 30 seconds&lt;/h2&gt;
+
+&lt;p&gt;So the idea was clear: after the start, before users arrive, read the files the first logon needs. Into memory and into the Azure host cache.&lt;/p&gt;
+
+&lt;p&gt;The first try was the obvious one: read the files normally (DLLs mapped the way Windows loads them). On a cold disk, that ran at only 13–17 MB/s. Reading 4 GB took four to five minutes. Too slow, if users connect a minute after the start.&lt;/p&gt;
+
+&lt;p&gt;The second try: read the files unbuffered (&lt;code&gt;FILE_FLAG_NO_BUFFERING&lt;/code&gt;), in 1 MB pieces, 16 reads in parallel. That bypasses the Windows file cache, so it costs no VM memory, but the data still passes through the Azure host cache and fills it. Result: 130–155 MB/s, 4 GB in about 30 seconds. And reading the same files into memory afterwards ran at around 400 MB/s because they now came from the host cache.&lt;/p&gt;
+
+&lt;p&gt;The real surprise: filling &lt;strong&gt;only&lt;/strong&gt; the host cache, with nothing in the VM&amp;#39;s memory, made the first logon almost as fast as a full warm-up. Shell start went from 18.6 seconds to 10–11 seconds in that test round, mostly because the AppX registration was faster.&lt;/p&gt;
+
+&lt;h2 id=&quot;what-we-built-the-hydra-ux-optimizer&quot;&gt;What we built: the Hydra UX Optimizer&lt;/h2&gt;
+
+&lt;p&gt;The Hydra UX Optimizer is a small Windows service. It runs in user mode (no driver, no filter, nothing injected), and it doesn&amp;#39;t need the Hydra Agent. After each boot, it does the following:&lt;/p&gt;
+
+&lt;ol&gt;
+&lt;li&gt;Waits 5 seconds after its start, then starts the services the logon needs (by default &lt;code&gt;AppXSvc&lt;/code&gt; and &lt;code&gt;StateRepository&lt;/code&gt;).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Phase 1, host cache:&lt;/strong&gt; reads the files of the warm-up list unbuffered. That fills the Azure host cache and uses no VM memory.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Phase 2, memory:&lt;/strong&gt; reads the same files into the Windows file cache, now quickly from the host cache. By default at most 2 GB and at most half of the free memory. Windows gives that memory back as soon as a program needs it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Stops as soon as a user connects.&lt;/strong&gt; What was read so far stays in the caches.&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;p&gt;The whole warm-up takes about a minute on a Premium SSD. It only runs in the first 30 minutes after boot.&lt;/p&gt;
+
+&lt;p&gt;Point 4 was a lesson learned the hard way. In the first tests with Start VM on Connect, the warm-up was still running when the user logged on. It competed with the logon, and the FSLogix profile attach went from about 3 seconds to 8–9 seconds. In the worst case, the logon was 14 seconds slower than without any warm-up. Now the warm-up stops at the connect, and it reads the most important files first, so even a short warm-up covers the logon.&lt;/p&gt;
+
+&lt;p&gt;&lt;img src=&quot;../assets/images/UX-Optimizer-01.png&quot; alt=&quot;Hydra UX Optimizer warm-up page with phase 1 host cache, phase 2 memory limits and the stop on connect option&quot;&gt;&lt;/p&gt;
+
+&lt;h3 id=&quot;the-logon-log&quot;&gt;The logon log&lt;/h3&gt;
+
+&lt;p&gt;To see if it helps, the service writes one line per logon with the time of each step: profile, FSLogix attach, AppX registration, Group Policy, Explorer start. It also says whether the VM was restarted or deallocated, and how far the warm-up got before the user connected. The same data goes to the event log &lt;code&gt;Hydra-UXOptimizer-Service/Operational&lt;/code&gt;, so you can collect it with the Azure Monitor Agent into Log Analytics.&lt;/p&gt;
+
+&lt;h2 id=&quot;the-results&quot;&gt;The results&lt;/h2&gt;
+
+&lt;p&gt;All numbers are from a test host pool, from deallocated starts with FSLogix. The table shows the Explorer start of the first logon after the start (seconds from the start of the logon):&lt;/p&gt;
+
+&lt;table&gt;&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Scenario&lt;/th&gt;
+&lt;th&gt;Without warm-up&lt;/th&gt;
+&lt;th&gt;With warm-up&lt;/th&gt;
+&lt;th&gt;Difference&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Start VM on Connect (7 vs. 6 logons, warm-up stopped at the connect)&lt;/td&gt;
+&lt;td&gt;23.6 s&lt;/td&gt;
+&lt;td&gt;16.1 s&lt;/td&gt;
+&lt;td&gt;-32%&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;AppX registration in the same runs&lt;/td&gt;
+&lt;td&gt;10.7 s&lt;/td&gt;
+&lt;td&gt;5.1 s&lt;/td&gt;
+&lt;td&gt;-52%&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Logon ~10 minutes after the start (5 + 5 logons)&lt;/td&gt;
+&lt;td&gt;13.4 s&lt;/td&gt;
+&lt;td&gt;9.8 s&lt;/td&gt;
+&lt;td&gt;-27%&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Same, later that evening (3 + 3 logons)&lt;/td&gt;
+&lt;td&gt;9.6 s&lt;/td&gt;
+&lt;td&gt;8.0 s&lt;/td&gt;
+&lt;td&gt;-17%&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+
+&lt;p&gt;The last two rows show something important: logon times on the same host drift by the hour and by the day. One evening, both scenarios got faster at the same time, from something outside the VM. That&amp;#39;s why only runs that alternate with and without the warm-up on the same host in the same period are compared here. One baseline logon tells you nothing.&lt;/p&gt;
+
+&lt;p&gt;The biggest gain is with a scheduled start (Hydra autoscale or a scaling plan that starts hosts before working hours): the warm-up is done when users arrive. With Start VM on Connect, the user connects 20–40 seconds after the service starts, so the warm-up only gets part of the way. It still helped clearly in the tests.&lt;/p&gt;
+
+&lt;p&gt;Where it doesn&amp;#39;t help:
+- &lt;strong&gt;Ephemeral OS disks:&lt;/strong&gt; no effect.
+- &lt;strong&gt;Personal hosts:&lt;/strong&gt; usually no FSLogix, so little effect.
+- &lt;strong&gt;A restart inside Windows:&lt;/strong&gt; the host cache is still warm anyway.
+- &lt;strong&gt;OS disk without host caching:&lt;/strong&gt; phase 1 brings nothing; only the memory phase works.&lt;/p&gt;
+
+&lt;h2 id=&quot;cpu-prioritization-on-multi-session-hosts&quot;&gt;CPU prioritization on multi-session hosts&lt;/h2&gt;
+
+&lt;p&gt;The second function has nothing to do with the logon, but it fits the same service. On a multi-session host, one process (a runaway browser tab, a script, a big Excel calculation) can make the host slow for everybody.&lt;/p&gt;
+
+&lt;p&gt;Windows already shares the CPU between sessions on multi-session hosts (Dynamic Fair Share Scheduling). The UX Optimizer adds a rule on top: &lt;strong&gt;only while the host is busy&lt;/strong&gt;, it lowers the priority of the processes that use the most CPU, so Windows serves the other users first. With the default settings:&lt;/p&gt;
+
+&lt;ul&gt;
+&lt;li&gt;The host counts as busy at 90% CPU (70% for processes of disconnected sessions; nobody is waiting for them).&lt;/li&gt;
+&lt;li&gt;A process above 25% of the machine (at least one core) goes to &lt;em&gt;Below normal&lt;/em&gt;. If the host is still busy 60 seconds later, it goes to &lt;em&gt;Idle&lt;/em&gt;.&lt;/li&gt;
+&lt;li&gt;If one session&amp;#39;s processes together use more than 40%, the busiest one is lowered (that catches a browser with many busy tabs).&lt;/li&gt;
+&lt;li&gt;When the host calms down, the priority comes back one step at a time.&lt;/li&gt;
+&lt;li&gt;New processes are left alone for 30 seconds, so logons and app starts don&amp;#39;t get slower.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;Nothing is killed, suspended or capped. A lower priority costs nothing while the CPU has room. System processes, FSLogix, the shell, and Teams, Zoom and Webex are never touched, because a call with a lowered priority can stutter.&lt;/p&gt;
+
+&lt;p&gt;It&amp;#39;s &lt;strong&gt;off&lt;/strong&gt; by default. Recommendation: switch it on in &lt;em&gt;Log&lt;/em&gt; mode first. Then it only writes what it &lt;em&gt;would&lt;/em&gt; do into &lt;code&gt;cpu-actions.csv&lt;/code&gt;. Read that for a few days, then switch to &lt;em&gt;Act&lt;/em&gt;.&lt;/p&gt;
+
+&lt;p&gt;&lt;img src=&quot;../assets/images/UX-Optimizer-02.png&quot; alt=&quot;Hydra UX Optimizer CPU management page in Log mode with the default thresholds: process 25%, session 40%, host busy at 90%&quot;&gt;&lt;/p&gt;
+
+&lt;h2 id=&quot;how-to-use-it-in-hydra&quot;&gt;How to use it in Hydra&lt;/h2&gt;
+
+&lt;p&gt;You need Hydra 3.1.0 or newer.&lt;/p&gt;
+
+&lt;ul&gt;
+&lt;li&gt;Open the host pool, &lt;strong&gt;Configuration&lt;/strong&gt; -&amp;gt; &lt;strong&gt;New Session Host Rollout&lt;/strong&gt; and check &lt;strong&gt;Install UX Optimizer (preview)&lt;/strong&gt;. Every new session host gets it at rollout. Warm-up is on by default.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;&lt;img src=&quot;../assets/images/UX-Optimizer-03.png&quot; alt=&quot;Hydra host pool configuration, New Session Host Rollout tab with Install UX Optimizer (preview) checked&quot;&gt;&lt;/p&gt;
+
+&lt;ul&gt;
+&lt;li&gt;For the settings, go to &lt;strong&gt;Configuration&lt;/strong&gt; -&amp;gt; &lt;strong&gt;Hosts&lt;/strong&gt; -&amp;gt; section &lt;strong&gt;Hydra UX Optimizer&lt;/strong&gt;: check &lt;strong&gt;Enabled&lt;/strong&gt;, then &lt;strong&gt;Enable warm-up&lt;/strong&gt; and, if you want it, &lt;strong&gt;Enable process handling&lt;/strong&gt; (CPU management).&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;&lt;img src=&quot;../assets/images/UX-Optimizer-04.png&quot; alt=&quot;Hydra host pool Hosts tab, Hydra UX Optimizer section with Enabled, Enable warm-up and Enable process handling checked, only log unchecked&quot;&gt;&lt;/p&gt;
+
+&lt;ul&gt;
+&lt;li&gt;For existing hosts, run a script collection with the tasks &lt;strong&gt;VM - Deploy Hydra UX Optimizer&lt;/strong&gt; and &lt;strong&gt;VM - Apply OS Settings&lt;/strong&gt;. You can do that while users are logged on. The warm-up starts with the next boot.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;&lt;strong&gt;Recommendation for process handling:&lt;/strong&gt; Start with &lt;strong&gt;Process handling: only log (test)&lt;/strong&gt; checked. Then it only writes what it &lt;em&gt;would&lt;/em&gt; do. After a few days, look at &lt;code&gt;cpu-actions.csv&lt;/code&gt; (or the event log), uncheck the option and run &lt;strong&gt;VM - Apply OS Settings&lt;/strong&gt; on the hosts.&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;Tip:&lt;/strong&gt; Test it with one host pool first. Let users work a few days, then compare the &lt;code&gt;explorer_start_s&lt;/code&gt; of the first logons after a start in the logon log, with and without the warm-up.&lt;/p&gt;
+
+&lt;p&gt;All settings, the registry values for Group Policy or Intune, and the troubleshooting steps are in the &lt;a href=&quot;https://docs.gohydra.com/hydra/3.1.0/hydra-ux-optimizer&quot;&gt;Hydra documentation&lt;/a&gt;.&lt;/p&gt;
+
+&lt;h2 id=&quot;conclusion&quot;&gt;Conclusion&lt;/h2&gt;
+
+&lt;p&gt;The warm-up user did the right thing for the wrong reason: it warmed up the VM&amp;#39;s memory, but the bigger part of the cold start after a deallocation sits in the Azure host cache. Reading the files unbuffered right after the start fixes most of it in about a minute, without a user account, without RDP to localhost, and without fighting Windows updates.&lt;/p&gt;
+
+&lt;p&gt;If you still use the warm-up script from the old post: switch to the UX Optimizer and remove the scheduled task from your image.&lt;/p&gt;
+
+&lt;p&gt;It&amp;#39;s a preview, so please give us feedback, especially numbers from your environment: how much does it help with other images and disk types?&lt;/p&gt;
+
+&lt;p&gt;&lt;strong&gt;Try it yourself:&lt;/strong&gt; Test Hydra for Azure Virtual Desktop right here: &lt;a href=&quot;https://marketplace.microsoft.com/en-us/product/itprocloudgmbh1628775137215.hydra-deploy-d1&quot;&gt;Hydra on the Microsoft Marketplace&lt;/a&gt;&lt;/p&gt;
+
+&lt;hr&gt;
+
+&lt;p&gt;&lt;em&gt;AI Disclosure: This article was drafted with the assistance of Artificial Intelligence tools for linguistic refinement, structure, and text clarity in accordance with EU AI Act disclosure guidelines. All technical concepts, architectural evaluations, factual insights, and core content were independently curated and authored by the human author.&lt;/em&gt;&lt;/p&gt;
+</description>
+        <pubDate>Sat, 19 Dec 2026 00:00:00 +0100</pubDate>
+        <link>https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/</link>
+        <guid isPermaLink="true">https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/</guid>
+        
+        
+        <category>Windows Virtual Desktop</category>
+        
+        <category>Azure Virtual Desktop</category>
+        
+      </item>
     
       <item>
         <title>AVD / Windows 365 Image Creation Hangs at Sysprep_Clean_Opk / Waiting for shutdown</title>
@@ -2383,7 +2597,9 @@ If you are using older images, you should validate them now rather than later.&l
     
       <item>
         <title>Improve AVD User Experience: Warm-Up to decreas User login time</title>
-        <description>&lt;p&gt;&lt;em&gt;Note:&lt;/em&gt; This post and the scripts was updated to run after some changes coming with a Windows Update in February 2026&lt;/p&gt;
+        <description>&lt;p&gt;&lt;strong&gt;Update (December 2026):&lt;/strong&gt; The warm-up user is no longer needed. I found out what really makes the first logon slow and built a better solution, the Hydra UX Optimizer: &lt;a href=&quot;https://blog.itprocloud.de/AVD-Cold-Start-Hydra-UX-Optimizer-Warm-Up-Faster-First-Logon-FSLogix/&quot;&gt;AVD Cold Start: Why the First Logon Is Slow and How the Hydra UX Optimizer Warms Up Session Hosts&lt;/a&gt;&lt;/p&gt;
+
+&lt;p&gt;&lt;em&gt;Note:&lt;/em&gt; This post and the scripts was updated to run after some changes coming with a Windows Update in February 2026&lt;/p&gt;
 
 &lt;p&gt;If you are running Azure Virtual Desktop with FSLogix, the first login to a host takes longer than the following logins. I also wrote about this effect (I call is Cold vs. Warm start) a few weeks ago here: &lt;a href=&quot;https://lnkd.in/eEQHP5gA&quot;&gt;https://lnkd.in/eEQHP5gA&lt;/a&gt; and &lt;a href=&quot;https://www.linkedin.com/posts/marcelmeurer_azurevirtualdesktop-coldstart-warmstart-activity-7227298731124019200--nsM&quot;&gt;https://www.linkedin.com/posts/marcelmeurer_azurevirtualdesktop-coldstart-warmstart-activity-7227298731124019200--nsM&lt;/a&gt;&lt;/p&gt;
 
@@ -2430,38 +2646,6 @@ If you are using older images, you should validate them now rather than later.&l
         <pubDate>Tue, 10 Mar 2026 00:00:00 +0100</pubDate>
         <link>https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/</link>
         <guid isPermaLink="true">https://blog.itprocloud.de/AVD-User-Experience-WarmUp-Script-To-Improve-User-Login-Logon-Time/</guid>
-        
-        
-        <category>Windows Virtual Desktop</category>
-        
-        <category>Azure Virtual Desktop</category>
-        
-      </item>
-    
-      <item>
-        <title>Shadow a WVD/AVD user with least privileges</title>
-        <description>&lt;p&gt;This post was updated to use modern PS commandlets instead of wmic&lt;/p&gt;
-
-&lt;p&gt;AVD allows local administrators to shadow user sessions. You can do this  easily with &lt;a href=&quot;https://blog.itprocloud.de/Windows-Virtual-Desktop-Admin/&quot;&gt;WVDAdmin&lt;/a&gt; or using the command-line like this:&lt;/p&gt;
-&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-cmd&quot; data-lang=&quot;cmd&quot;&gt;mstsc /v:WVD-DESIGN-404 /control /shadow:2 /prompt
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;In most companies, a help desk agent supports users using applications. For that, local admin privileges are not necessary and not recommended. To allow help desk agents shadowing users in WVD, you have to give these users (or better: a user group) only the needed permission. To do this, execute the following command in an administrative cmd:&lt;/p&gt;
-&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-&quot; data-lang=&quot;&quot;&gt;(Get-CimInstance -Namespace &quot;root\CIMV2\TerminalServices&quot; -ClassName Win32_TSPermissionsSetting -Filter &quot;TerminalName like &apos;RDP-sxs%&apos;&quot;) | Invoke-CimMethod -MethodName AddAccount -Arguments @{AccountName=&quot;SPORTSKI\AVD-Remote-Shadowing&quot;; PermissionPreSet=2}
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;Please also configure the local or group policy: Computer -&amp;gt; Administrative Templates -&amp;gt; Windows Components -&amp;gt; Remote Desktop Services -&amp;gt; Remote Desktop Session Hosts -&amp;gt; Connections -&amp;gt; Set riles for remote control ... to &amp;quot;2&amp;quot; (Allow control with user consent)&lt;/p&gt;
-
-&lt;p&gt;This gives the users of the group &lt;strong&gt;ITPROCLOUD\ADM_WVD-Shadowing&lt;/strong&gt; the needed permission directly on the RDP-SXS stack (you need to reboot the session host).&lt;/p&gt;
-
-&lt;p&gt;Run this configuration after the deployment and installation of the AVD agent and ensure to run it maybe again, if the RDP-SXS stack is updated.&lt;/p&gt;
-
-&lt;p&gt;Hint: You can reset this setting with:&lt;/p&gt;
-&lt;div class=&quot;highlight&quot;&gt;&lt;pre&gt;&lt;code class=&quot;language-&quot; data-lang=&quot;&quot;&gt;(Get-CimInstance -Namespace &quot;root\CIMV2\TerminalServices&quot; -ClassName Win32_TSPermissionsSetting -Filter &quot;TerminalName like &apos;RDP-sxs%&apos;&quot;) | Invoke-CimMethod -MethodName RestoreDefaults
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-&lt;p&gt;Take a look how shadowing a user session with &lt;a href=&quot;https://blog.itprocloud.de/Windows-Virtual-Desktop-Admin/&quot;&gt;WVDAdmin&lt;/a&gt; looks like: &lt;a href=&quot;https://twitter.com/i/status/1229472041423732736&quot;&gt;https://twitter.com/i/status/1229472041423732736&lt;/a&gt;&lt;/p&gt;
-</description>
-        <pubDate>Fri, 06 Mar 2026 00:00:00 +0100</pubDate>
-        <link>https://blog.itprocloud.de/Shadow-a-WVD-user-with-least-privileges/</link>
-        <guid isPermaLink="true">https://blog.itprocloud.de/Shadow-a-WVD-user-with-least-privileges/</guid>
         
         
         <category>Windows Virtual Desktop</category>
